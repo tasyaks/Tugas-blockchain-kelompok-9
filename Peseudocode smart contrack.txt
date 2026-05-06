@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+ 
+contract LandRegistry {
+    address public admin;
+    uint256 public landCount;
+    mapping(uint256 => Land) public lands;
+    mapping(address => bool) public authorized;
+ 
+    struct Land {
+        uint256 landId;         // ID unik bidang tanah
+        string  location;        // Alamat / koordinat tanah
+        uint256 area;            // Luas tanah dalam meter persegi
+        address owner;           // Alamat Ethereum pemilik sah
+        string  documentHash;    // Hash Keccak-256 dokumen IPFS
+        bool    isActive;        // Status: aktif / sengketa / freeze
+        uint256 registeredAt;    // Timestamp Unix pendaftaran
+    }
+ 
+    event LandRegistered(uint256 indexed landId, address indexed owner);
+    event OwnershipTransferred(uint256 indexed landId, address from, address to);
+    event StatusUpdated(uint256 indexed landId, bool isActive);
