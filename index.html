@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SertifikatChain — Land Registry Blockchain</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════ NAVBAR ══════════════ -->
+  <nav>
+    <a class="nav-brand" href="#" onclick="showPage('home')">
+      <div class="icon">⛓</div>
+      Sertifikat<span>Chain</span>
+    </a>
+    <ul class="nav-links">
+      <li><button onclick="showPage('home')"       class="active" id="nav-home">🏠 Beranda</button></li>
+      <li><button onclick="showPage('dashboard')"  id="nav-dashboard">📊 Dashboard</button></li>
+      <li><button onclick="showPage('register')"   id="nav-register">📝 Daftar Tanah</button></li>
+      <li><button onclick="showPage('verify')"     id="nav-verify">🔍 Verifikasi</button></li>
+      <li><button onclick="showPage('transfer')"   id="nav-transfer">🔄 Transfer</button></li>
+    </ul>
+    <button id="btn-wallet" onclick="connectWallet()">🦊 Connect Wallet</button>
+  </nav>
+
+  <!-- ══════════════ TOAST CONTAINER ══════════════ -->
+  <div id="toast-container"></div>
+
+  <!-- ══════════════ MAIN CONTENT ══════════════ -->
+  <main>
+
+    <!-- ─── PAGE: HOME ─── -->
+    <div id="page-home" class="page active">
+      <div class="hero">
+        <div class="hero-badge">
+          <span class="dot"></span>
+          LIVE ON ETHEREUM SEPOLIA TESTNET
+        </div>
+        <h1>Sertifikat Digital,<br/>Keamanan Maksimal</h1>
+        <p>
+          Sistem pencatatan sertifikat tanah berbasis blockchain yang aman, transparan,
+          dan tidak dapat dimanipulasi. Setiap bidang tanah tercatat permanen di Ethereum —
+          dapat diverifikasi siapa pun, kapan pun.
+        </p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="showPage('register')">📝 Daftarkan Tanah</button>
+          <button class="btn-secondary" onclick="showPage('verify')">🔍 Verifikasi Kepemilikan</button>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-item">
+            <div class="val" id="stat-total">—</div>
+            <div class="lbl">Tanah Terdaftar</div>
+          </div>
+          <div class="stat-item">
+            <div class="val" id="stat-network">Sepolia</div>
+            <div class="lbl">Jaringan</div>
+          </div>
+          <div class="stat-item">
+            <div class="val" id="stat-block">—</div>
+            <div class="lbl">Block Terkini</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="how">
+        <h2>Bagaimana Cara Kerjanya?</h2>
+        <p>Empat langkah sederhana untuk mencatat dan memverifikasi kepemilikan tanah on-chain</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">01</div>
+            <h3>Connect Wallet</h3>
+            <p>Hubungkan MetaMask ke jaringan Sepolia Testnet untuk mulai berinteraksi.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">02</div>
+            <h3>Daftarkan Tanah</h3>
+            <p>Admin kelurahan mengisi data bidang tanah dan mengirim transaksi ke blockchain.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">03</div>
+            <h3>Data On-Chain</h3>
+            <p>Data tersimpan permanen di Ethereum — immutable, transparan, dan terverifikasi kriptografis.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">04</div>
+            <h3>Verifikasi Publik</h3>
+            <p>Siapa pun dapat memeriksa kepemilikan dan riwayat tanah tanpa izin khusus.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PAGE: DASHBOARD ─── -->
+    <div id="page-dashboard" class="page">
+      <div class="page-header">
+        <div class="tag">// DASHBOARD</div>
+        <h2>Ringkasan Sistem</h2>
+        <p>Status real-time land registry blockchain Kelompok 9</p>
+      </div>
+
+      <div id="wallet-bar-dash" class="wallet-bar" style="display:none">
+        <span class="dot"></span>
+        <span>Terhubung:</span>
+        <span class="addr" id="dash-addr">—</span>
+        <span class="network">Sepolia Testnet</span>
+      </div>
+
+      <div class="dash-stats">
+        <div class="dash-stat">
+          <div class="ds-icon gold">🏛</div>
+          <div>
+            <div class="ds-val" id="ds-total">—</div>
+            <div class="ds-lbl">Total Tanah Terdaftar</div>
+          </div>
+        </div>
+        <div class="dash-stat">
+          <div class="ds-icon blue">⛓</div>
+          <div>
+            <div class="ds-val" id="ds-block">—</div>
+            <div class="ds-lbl">Block Number</div>
+          </div>
+        </div>
+        <div class="dash-stat">
+          <div class="ds-icon green">✅</div>
+          <div>
+            <div class="ds-val" id="ds-active">—</div>
+            <div class="ds-lbl">Tanah Aktif</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📋 Daftar Tanah Terdaftar</h3>
+        <div class="alert alert-info" id="dash-no-contract">
+          ⚠️ Deploy smart contract terlebih dahulu dan masukkan alamat kontrak di halaman Transfer → Konfigurasi Kontrak.
+        </div>
+        <div class="table-wrap" id="dash-table-wrap" style="display:none">
+          <table>
+            <thead>
+              <tr>
+                <th>Land ID</th>
+                <th>Lokasi</th>
+                <th>Luas (m²)</th>
+                <th>Pemilik</th>
+                <th>Status</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="land-table-body">
+              <tr><td colspan="6" style="text-align:center;color:var(--text3);padding:2rem">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📜 Riwayat Aktivitas</h3>
+        <div id="activity-log">
+          <div class="history-item">
+            <div class="h-icon">🔗</div>
+            <div class="h-body">
+              <div class="h-title">Sistem Diinisialisasi</div>
+              <div class="h-sub">SertifikatChain Land Registry v1.0 — Kelompok 9</div>
+            </div>
+            <div class="h-time" id="init-time">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PAGE: REGISTER ─── -->
+    <div id="page-register" class="page">
+      <div class="page-header">
+        <div class="tag">// DAFTAR TANAH BARU</div>
+        <h2>Registrasi Bidang Tanah</h2>
+        <p>Hanya admin kelurahan (authorized address) yang dapat mendaftarkan tanah baru.</p>
+      </div>
+
+      <div class="alert alert-warn">
+        ⚠️ Pastikan wallet MetaMask terhubung ke <strong>Sepolia Testnet</strong> dan akun Anda adalah authorized operator.
+      </div>
+
+      <div class="card">
+        <h3>📍 Informasi Bidang Tanah</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>Lokasi / Alamat Tanah *</label>
+            <input type="text" id="reg-location" placeholder="Jl. Merdeka No.5, Kel. Gambir, Jakarta" />
+            <span class="hint">Masukkan alamat lengkap atau koordinat GPS</span>
+          </div>
+          <div class="field">
+            <label>Luas Tanah (m²) *</label>
+            <input type="number" id="reg-area" placeholder="150" min="1" />
+            <span class="hint">Luas dalam meter persegi</span>
+          </div>
+          <div class="field">
+            <label>Alamat Ethereum Pemilik *</label>
+            <input type="text" id="reg-owner" placeholder="0x..." />
+            <span class="hint">Alamat wallet pemilik sah tanah</span>
+          </div>
+          <div class="field">
+            <label>Hash Dokumen (SHA-256 / IPFS CID)</label>
+            <input type="text" id="reg-hash" placeholder="QmXyz... atau sha256:abc..." />
+            <span class="hint">Hash dokumen sertifikat yang disimpan di IPFS</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="form-grid single">
+          <div class="field">
+            <label>Catatan Tambahan</label>
+            <textarea id="reg-notes" placeholder="Keterangan tambahan mengenai bidang tanah (opsional)..."></textarea>
+          </div>
+        </div>
+
+        <div style="margin-top:1rem; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button class="btn btn-gold" id="btn-register" onclick="registerLand()">
+            📝 Daftarkan ke Blockchain
+          </button>
+          <button class="btn btn-outline" onclick="clearRegisterForm()">🗑 Bersihkan Form</button>
+        </div>
+
+        <div class="tx-result" id="reg-tx-result">
+          <div class="tx-label">✅ Transaksi Berhasil!</div>
+          <div>Land ID yang dibuat: <strong id="reg-new-id" style="color:var(--gold)">—</strong></div>
+          <div class="tx-hash" id="reg-tx-hash">—</div>
+          <div style="margin-top:8px; font-family:var(--mono); font-size:0.72rem;">
+            Verifikasi di: <a id="reg-etherscan" href="#" target="_blank">Etherscan Sepolia →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>ℹ️ Panduan Pengisian</h3>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+          <div style="font-family:var(--mono); font-size:0.75rem; color:var(--text2); line-height:1.7;">
+            <div style="color:var(--gold); margin-bottom:6px; font-weight:700">Data On-Chain</div>
+            <div>• Land ID (auto-generated)</div>
+            <div>• Lokasi / Alamat</div>
+            <div>• Luas (m²)</div>
+            <div>• Alamat pemilik</div>
+            <div>• Hash dokumen</div>
+            <div>• Timestamp</div>
+          </div>
+          <div style="font-family:var(--mono); font-size:0.75rem; color:var(--text2); line-height:1.7;">
+            <div style="color:var(--blue2); margin-bottom:6px; font-weight:700">Data Off-Chain (IPFS)</div>
+            <div>• File PDF sertifikat asli</div>
+            <div>• Foto bidang tanah</div>
+            <div>• Dokumen KTP pemilik</div>
+            <div>• Koordinat GIS detail</div>
+            <div>• Lampiran pendukung</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ─── PAGE: VERIFY ─── -->
+    <div id="page-verify" class="page">
+      <div class="page-header">
+        <div class="tag">// VERIFIKASI KEPEMILIKAN</div>
+        <h2>Cek Status Tanah</h2>
+        <p>Siapa pun dapat memverifikasi kepemilikan tanah tanpa perlu terhubung ke wallet.</p>
+      </div>
+
+      <div class="card">
+        <h3>🔍 Cari Berdasarkan Land ID</h3>
+        <div class="form-grid" style="align-items:flex-end;">
+          <div class="field">
+            <label>Land ID *</label>
+            <input type="number" id="ver-land-id" placeholder="1" min="1" />
+            <span class="hint">Masukkan nomor ID bidang tanah</span>
+          </div>
+          <div>
+            <button class="btn btn-gold" onclick="getLandInfo()">🔍 Cari Informasi</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ver-result" style="display:none"></div>
+
+      <div class="card" style="margin-top:1rem;">
+        <h3>✅ Verifikasi Kepemilikan Spesifik</h3>
+        <p style="font-family:var(--mono); font-size:0.75rem; color:var(--text2); margin-bottom:1rem; line-height:1.6;">
+          Cek apakah alamat tertentu adalah pemilik sah dari suatu bidang tanah.
+        </p>
+        <div class="form-grid" style="align-items:flex-end;">
+          <div class="field">
+            <label>Land ID</label>
+            <input type="number" id="chk-land-id" placeholder="1" min="1" />
+          </div>
+          <div class="field">
+            <label>Alamat Ethereum yang Dicek</label>
+            <input type="text" id="chk-addr" placeholder="0x..." />
+          </div>
+        </div>
+        <div style="margin-top:1rem;">
+          <button class="btn btn-outline" onclick="verifyOwnership()">✅ Verifikasi</button>
+        </div>
+        <div id="chk-result" style="margin-top:1rem; display:none"></div>
+      </div>
+    </div>
+
+    <!-- ─── PAGE: TRANSFER ─── -->
+    <div id="page-transfer" class="page">
+      <div class="page-header">
+        <div class="tag">// TRANSFER KEPEMILIKAN</div>
+        <h2>Alih Kepemilikan Tanah</h2>
+        <p>Transfer kepemilikan harus dilakukan oleh pemilik sah dari dompet yang terdaftar.</p>
+      </div>
+
+      <div class="alert alert-warn">
+        ⚠️ Aksi ini tidak dapat dibatalkan. Pastikan alamat penerima benar sebelum melanjutkan.
+      </div>
+
+      <div class="card">
+        <h3>🔄 Detail Transfer</h3>
+        <div class="form-grid">
+          <div class="field">
+            <label>Land ID yang Akan Ditransfer *</label>
+            <input type="number" id="tr-land-id" placeholder="1" min="1" />
+            <span class="hint">ID bidang tanah yang akan dialihkan</span>
+          </div>
+          <div class="field">
+            <label>Alamat Penerima Baru *</label>
+            <input type="text" id="tr-new-owner" placeholder="0x..." />
+            <span class="hint">Alamat Ethereum pemilik baru</span>
+          </div>
+        </div>
+        <div style="margin-top:1rem">
+          <button class="btn btn-outline" onclick="previewTransfer()">👁 Preview</button>
+        </div>
+        <div id="tr-preview" style="display:none; margin-top:1rem">
+          <div class="land-card" id="tr-preview-card"></div>
+          <div style="margin-top:1rem; padding:14px; background:var(--bg2); border-radius:8px; border:1px solid var(--border)">
+            <div style="font-family:var(--mono); font-size:0.72rem; color:var(--text2); margin-bottom:6px;">AKAN DIPINDAHKAN KE:</div>
+            <div style="font-family:var(--mono); font-size:0.85rem; color:var(--gold)" id="tr-dest-addr">—</div>
+          </div>
+          <div style="margin-top:1rem; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-gold" id="btn-transfer" onclick="transferOwnership()">🔄 Konfirmasi Transfer</button>
+            <button class="btn btn-danger" onclick="cancelTransfer()">✕ Batal</button>
+          </div>
+        </div>
+        <div class="tx-result" id="tr-tx-result">
+          <div class="tx-label">✅ Transfer Berhasil!</div>
+          <div class="tx-hash" id="tr-tx-hash">—</div>
+          <div style="margin-top:8px; font-family:var(--mono); font-size:0.72rem;">
+            Verifikasi di: <a id="tr-etherscan" href="#" target="_blank">Etherscan Sepolia →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>⚙️ Update Status Tanah</h3>
+        <p style="font-family:var(--mono); font-size:0.75rem; color:var(--text2); margin-bottom:1rem; line-height:1.6;">
+          Authorized operator dapat mengubah status tanah (aktif / sengketa / freeze).
+        </p>
+        <div class="form-grid">
+          <div class="field">
+            <label>Land ID</label>
+            <input type="number" id="upd-land-id" placeholder="1" min="1" />
+          </div>
+          <div class="field">
+            <label>Status Baru</label>
+            <select id="upd-status">
+              <option value="true">✅ Aktif</option>
+              <option value="false">🚫 Freeze / Sengketa</option>
+            </select>
+          </div>
+        </div>
+        <div style="margin-top:1rem">
+          <button class="btn btn-outline" onclick="updateStatus()">💾 Update Status</button>
+        </div>
+        <div class="tx-result" id="upd-tx-result">
+          <div class="tx-label">✅ Status Berhasil Diperbarui!</div>
+          <div class="tx-hash" id="upd-tx-hash">—</div>
+        </div>
+      </div>
+
+      <div class="card" style="border-color:var(--border)">
+        <h3>⚙️ Konfigurasi Kontrak</h3>
+        <div class="form-grid single">
+          <div class="field">
+            <label>Alamat Smart Contract</label>
+            <input type="text" id="contract-addr" placeholder="0x... (masukkan setelah deploy ke Sepolia)" />
+            <span class="hint">Masukkan alamat kontrak LandRegistry yang sudah di-deploy ke Sepolia</span>
+          </div>
+        </div>
+        <div style="margin-top:1rem">
+          <button class="btn btn-outline" onclick="setContractAddress()">💾 Simpan Alamat Kontrak</button>
+        </div>
+      </div>
+    </div>
+
+  </main><!-- end main -->
+
+  <!-- ══════════════ SCRIPTS ══════════════ -->
+  <!-- Ethers.js v6 via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.1/ethers.umd.min.js"></script>
+
+  <!-- App scripts: urutan penting! -->
+  <script src="utils.js"></script>
+  <script src="contract.js"></script>
+  <script src="app.js"></script>
+
+</body>
+</html>
